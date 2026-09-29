@@ -1,0 +1,11 @@
+# Practice exercises
+
+Use the actual ww48 values in every answer. A pending follow-up for `lead-1` owned by `rep-1` is completed by operator A, then operator B retries from a stale screen. Predict the repository arguments, affected count, error code, activity count, and `nextFollowUpAt` result. Then change the second request to cancellation and repeat. Finally, add a second pending follow-up with an earlier due date and predict the parent summary after the first task completes. Your work should name [`followUpService.ts`](../src/services/followUpService.ts), [`followUpRepository.ts`](../src/repositories/followUpRepository.ts), and the route rather than describing an abstract CRM. The grading rubric values evidence from the source and an explicit side-effect timeline.
+
+Exercise 1: predict the result when two operators both read a pending follow-up and request completion. One update should count one; the other should count zero and receive `FOLLOW_UP_STATUS_CONFLICT`. Explain why the second request must not write activity.
+
+Exercise 2: trace a rep editing another rep's follow-up. Identify the ownership check and explain why the database predicate is not a substitute for it. A correct answer distinguishes permission from freshness and preserves the existing error response.
+
+Exercise 3: write a service test with injected repository dependencies where `updateFollowUpStatus` resolves `{ count: 0 }`. Assert a 409 conflict, zero `createActivityLog` calls, and zero lead summary writes. Exercise 4: write the success case with count one and assert that `findFollowUpById` receives the transaction client after synchronization. Exercise 5: inspect a patch that uses `update` by ID and then checks whether the returned row was pending. Explain why the check is too late.
+
+Exercise 6: design a two-client integration test and list the rows that must be inspected: follow-up status, completed timestamp, lead `nextFollowUpAt`, and activity events. Grade 40% on the trace, 30% on side-effect ordering, 20% on ownership and state boundaries, and 10% on a clear explanation of the database count. Write expected results before running tests; the goal is to reason about state transitions, not just make a green assertion.
